@@ -1,0 +1,17 @@
+{
+  "name": "job-tracker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:migrate": "wrangler d1 migrations apply job-tracker --local",
+    "db:example": "wrangler d1 execute job-tracker --local --file seed/example.sql",
+    "db:reset": "node -e \"require('fs').rmSync('.wrangler/state/v3/d1',{recursive:true,force:true})\" && npm run db:migrate",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261211.1",
+    "wrangler": "^4.173.1"
+  }
+}

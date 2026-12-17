@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" spellcheck="false">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jobs</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Jobs">
+  <meta name="theme-color" content="#f8fbf4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1d19" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app.css?v=6">
+</head>
+<body>
+  <div class="wrap">
+    <section class="strip" id="strip"></section>
+    <div class="aging" id="aging"></div>
+    <nav class="tabs" id="tabs">
+      <a href="#/jobs" data-tab="jobs">Jobs</a>
+      <a href="#/clients" data-tab="clients">Clients</a>
+      <a href="#/calendar" data-tab="calendar">Calendar</a>
+      <a href="#/leads" data-tab="leads">Leads</a>
+      <a href="#/help" data-tab="help" class="tab-help">Instructions</a>
+    </nav>
+    <p class="msg" id="msg" hidden></p>
+    <main id="view"></main>
+  </div>
+  <script src="/app.js?v=6"></script>
+</body>
+</html>
