@@ -3,6 +3,11 @@
 A private job, client and lead tracker for a freelance photographer, run on Cloudflare
 (a Worker with a D1 database). No data comes with it; it starts empty.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img alt="The Jobs tab with sample data: totals across the top, jobs grouped by section, and a to-do sidebar" src="docs/screenshot-light.png">
+</picture>
+
 How to use it, and the one-time setup, are in the app's **Instructions** tab
 (`public/app.js`, `viewHelp`). In short:
 
