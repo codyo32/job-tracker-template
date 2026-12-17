@@ -1,6 +1,7 @@
 // Job Tracker API. Static files in ./public are served before this runs.
 //
-// GET    /api/data                  everything: { jobs, clients, people }
+// GET    /api/data                  everything: { jobs, clients, people, notes, leads, sample }
+// POST   /api/sample/clear          delete the rows seed/example.sql added  -> { removed }
 // POST   /api/jobs                  new job { client_id? }            -> { job }
 // POST   /api/jobs/:id/duplicate    copy with the next number         -> { job, people }
 // PATCH  /api/jobs/:id              { field: value, ... }             -> { job }
@@ -132,14 +133,35 @@ async function withNumberRetry(fn) {
 
 const routes = [
   ["GET", /^\/api\/data$/, async (db) => {
-    const [jobs, clients, people, notes, leads] = await db.batch([
+    const [jobs, clients, people, notes, leads, sample] = await db.batch([
       db.prepare("SELECT * FROM jobs ORDER BY job_number DESC, job_suffix DESC"),
       db.prepare("SELECT * FROM clients ORDER BY name"),
       db.prepare("SELECT * FROM job_people ORDER BY job_id, id"),
       db.prepare("SELECT * FROM notes WHERE done = 0 ORDER BY id"),
       db.prepare("SELECT * FROM leads ORDER BY id"),
+      db.prepare("SELECT kind, COUNT(*) AS n FROM sample_rows GROUP BY kind"),
     ]);
-    return { jobs: jobs.results.map(jobOut), clients: clients.results, people: people.results, notes: notes.results, leads: leads.results };
+    return {
+      jobs: jobs.results.map(jobOut), clients: clients.results, people: people.results, notes: notes.results, leads: leads.results,
+      sample: Object.fromEntries(sample.results.map((r) => [r.kind, r.n])),
+    };
+  }],
+
+  // Remove the example rows. Clients you've since given real jobs are kept.
+  // With no jobs left, numbering starts again at 1.
+  ["POST", /^\/api\/sample\/clear$/, async (db) => {
+    const ids = (kind) => `(SELECT id FROM sample_rows WHERE kind = '${kind}')`;
+    const r = await db.batch([
+      db.prepare(`DELETE FROM job_people WHERE job_id IN ${ids("job")}`),
+      db.prepare(`DELETE FROM jobs WHERE id IN ${ids("job")}`),
+      db.prepare(`DELETE FROM clients WHERE id IN ${ids("client")} AND id NOT IN (SELECT client_id FROM jobs WHERE client_id IS NOT NULL)`),
+      db.prepare(`DELETE FROM leads WHERE id IN ${ids("lead")}`),
+      db.prepare(`DELETE FROM notes WHERE id IN ${ids("note")}`),
+      db.prepare("UPDATE counters SET value = 0 WHERE name = 'job_number' AND NOT EXISTS (SELECT 1 FROM jobs)"),
+      db.prepare("DELETE FROM sample_rows"),
+    ]);
+    const n = (i) => r[i].meta.changes;
+    return { removed: { jobs: n(1), clients: n(2), leads: n(3), notes: n(4) } };
   }],
 
   ["POST", /^\/api\/jobs$/, async (db, _, body) => {

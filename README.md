@@ -16,6 +16,7 @@ npx wrangler deploy
 Then protect the address with Cloudflare Access so only you can open it.
 
 Try it locally first: `npm run db:migrate`, `npm run db:example` (made-up jobs in every section, leads, clients and to-dos), `npm run dev`.
+When you're ready to start for real, click **Remove all sample data** at the top of the Instructions tab.
 
 ## Settings to fill in
 - `wrangler.jsonc`: `routes` (your address) and `database_id`.

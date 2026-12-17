@@ -133,7 +133,7 @@ let lastLoad = 0;
 async function load({ quiet = false } = {}) {
   try {
     const data = await api("GET", "/data");
-    db.jobs = data.jobs; db.clients = data.clients; db.people = data.people; db.notes = data.notes || []; db.leads = data.leads || [];
+    db.jobs = data.jobs; db.clients = data.clients; db.people = data.people; db.notes = data.notes || []; db.leads = data.leads || []; db.sample = data.sample || {};
     lastLoad = Date.now();
     render();
   } catch (e) {
@@ -672,12 +672,28 @@ async function loadStudio() {
 }
 
 // ---------- Instructions ----------
+function sampleBox() {
+  const s = db.sample || {};
+  const total = (s.job || 0) + (s.client || 0) + (s.lead || 0) + (s.note || 0);
+  if (!total) return `<section class="sample-box done"><b>No sample data.</b> <span class="muted">Everything here is your own.</span></section>`;
+  const parts = [[s.job, "job"], [s.client, "client"], [s.lead, "lead"], [s.note, "to-do"]].filter(([n]) => n).map(([n, w]) => `${n} ${w}${n === 1 ? "" : "s"}`);
+  const list = parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts.at(-1) : parts[0];
+  return `<section class="sample-box">
+    <div><b>Sample data</b><br>This copy has made-up examples in it (${list}) so you can see how everything works.
+      When you're ready to start for real, remove them. Anything you've added yourself stays. If no jobs are left, numbering starts again at #1.</div>
+    <div class="sample-act">${ui.sampleConfirm
+      ? `<button class="pill danger" data-act="clear-sample">Yes, remove all sample data</button><button class="plain" data-act="sample-cancel">Cancel</button>`
+      : `<button class="pill" data-act="clear-sample">Remove all sample data</button>`}</div>
+  </section>`;
+}
+
 function viewHelp() {
   document.title = "Instructions";
   const sec = (title, body) => `<section class="part"><h2>${title}</h2>${body}</section>`;
   const ul = (items) => `<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   return `<div class="help">
     <div class="head"><h1>Instructions</h1></div>
+    ${sampleBox()}
     <p>Everything saves as you go. Most changes show an <b>Undo</b> for a few seconds at the top.</p>
     ${sec("The numbers at the top", ul([
       "<b>Receivables</b>: everything invoiced and not yet paid. <b>Overdue</b>: the part that is more than 30 days old.",
@@ -1129,6 +1145,17 @@ view.addEventListener("click", async (e) => {
     inputs[inputs.length - 1]?.focus();
   } else if (act === "rm-link") {
     save("job", job, { creative_links: job.creative_links.filter((_, i) => i !== id) });
+  } else if (act === "clear-sample") {
+    if (!ui.sampleConfirm) { ui.sampleConfirm = true; return render(); }
+    ui.sampleConfirm = false;
+    try {
+      await api("POST", "/sample/clear", {});
+      await load();
+      showMsg("Sample data removed. You're starting fresh.");
+    } catch (err) { showMsg(err.message, true); render(); }
+  } else if (act === "sample-cancel") {
+    ui.sampleConfirm = false;
+    render();
   } else if (act === "cal-setup") {
     ui.calSetup = !ui.calSetup;
     render();

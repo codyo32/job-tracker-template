@@ -3,8 +3,8 @@
 -- Dates are set relative to the day you load it, so it always looks current.
 --   npm run db:example                       (local)
 --   npx wrangler d1 execute job-tracker --remote --file seed/example.sql   (live, optional)
--- When you're ready to start for real, delete the example jobs, clients and leads in the app.
--- New jobs then carry on from #13 (numbers are never reused).
+-- When you're ready to start for real, click "Remove all sample data" at the top of the Instructions tab.
+-- Load it into an empty database only: it uses fixed ids 1-12.
 
 INSERT INTO clients (id, name, contact_name, email, status, client_since, notes) VALUES
   (1, 'Example Agency',        'Alex Sample',  'alex@example.com',  'Active',   date('now', '-2 years'), 'Books 3 or 4 shoots a year. Prefers invoices at the end of the month.'),
@@ -61,7 +61,13 @@ INSERT INTO leads (id, name, company, heat, status, last_contact, follow_up, not
   (8, 'Sky Gone', 'Placeholder Gym', 'Warm', 'Dead', date('now', '-200 days'), NULL, 'Went with someone in-house.', NULL);
 
 -- To-dos in the sidebar
-INSERT INTO notes (text, done) VALUES
-  ('Order more memory cards', 0),
-  ('Update portfolio with the Fall Lookbook', 0),
-  ('Renew insurance certificate', 1);
+INSERT INTO notes (id, text, done) VALUES
+  (1, 'Order more memory cards', 0),
+  (2, 'Update portfolio with the Fall Lookbook', 0),
+  (3, 'Renew insurance certificate', 1);
+
+-- Mark all of the above as sample data, for the "Remove all sample data" button
+INSERT INTO sample_rows (kind, id) SELECT 'job', id FROM jobs WHERE id BETWEEN 1 AND 12;
+INSERT INTO sample_rows (kind, id) SELECT 'client', id FROM clients WHERE id BETWEEN 1 AND 4;
+INSERT INTO sample_rows (kind, id) SELECT 'lead', id FROM leads WHERE id BETWEEN 1 AND 8;
+INSERT INTO sample_rows (kind, id) SELECT 'note', id FROM notes WHERE id BETWEEN 1 AND 3;

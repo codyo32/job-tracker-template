@@ -581,3 +581,12 @@ table.leads .grab { cursor: grab; }
 .help li { margin: 3px 0; }
 .help code { font-size: .88em; background: var(--panel); padding: 0 4px; }
 .help > p { margin: 0 0 14px; }
+
+/* Sample data box at the top of Instructions */
+.sample-box { display: flex; align-items: center; gap: 24px; justify-content: space-between; padding: 16px 18px; margin: 0 0 20px; border: 1px solid var(--ochre); border-radius: 6px; background: var(--panel); line-height: 1.5; }
+.sample-box.done { border-color: var(--rule); background: none; padding: 10px 14px; }
+.sample-act { display: flex; align-items: center; gap: 12px; flex: none; }
+button.pill { border-radius: 999px; padding: 9px 22px; border: 1px solid var(--blue-deep); background: var(--blue-deep); color: var(--bg); font-size: 1rem; white-space: nowrap; }
+button.pill:hover { background: var(--blue); border-color: var(--blue); }
+button.pill.danger { background: var(--red); border-color: var(--red); color: #fff; }
+@media (max-width: 700px) { .sample-box { flex-direction: column; align-items: stretch; } .sample-act { justify-content: center; } }
